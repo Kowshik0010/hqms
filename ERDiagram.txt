@@ -1,0 +1,310 @@
+// HQMS Database — dbdiagram.io DBML
+// Paste this at https://dbdiagram.io/d
+
+Table roles {
+  id            uuid      [pk]
+  name          varchar   [unique, not null, note: 'admin, doctor, pharmacist…']
+  description   varchar
+  permissions   json
+  created_at    timestamptz
+  updated_at    timestamptz
+  is_deleted    boolean   [default: false]
+  deleted_at    timestamptz
+}
+
+Table departments {
+  id                    uuid      [pk]
+  name                  varchar   [not null]
+  code                  varchar   [unique, not null, note: 'OPD, PHARMACY, LAB…']
+  description           varchar
+  token_prefix          varchar
+  current_token_number  integer   [default: 0]
+  reset_daily           boolean   [default: true]
+  average_service_time  integer   [default: 15]
+  max_concurrent        integer   [default: 3]
+  emergency_weight      integer   [default: 10]
+  age_weight            integer   [default: 2]
+  waiting_time_weight   integer   [default: 1]
+  is_active             boolean   [default: true]
+  created_at            timestamptz
+  updated_at            timestamptz
+  is_deleted            boolean   [default: false]
+  deleted_at            timestamptz
+}
+
+Table users {
+  id                    uuid      [pk]
+  employee_id           varchar   [unique, not null]
+  full_name             varchar   [not null]
+  email                 varchar   [unique, not null]
+  phone                 varchar
+  password_hash         varchar   [not null]
+  last_login_at         timestamptz
+  must_reset_password   boolean   [default: true]
+  role_id               uuid      [ref: > roles.id]
+  department_id         uuid      [ref: > departments.id]
+  designation           varchar
+  specialization        varchar
+  qualifications        json
+  license_number        varchar
+  is_available          boolean   [default: true]
+  is_active             boolean   [default: true]
+  max_parallel_patients integer   [default: 1]
+  current_patient_count integer   [default: 0]
+  consultation_fee      float
+  working_hours         json
+  blood_group           varchar
+  date_of_birth         date
+  gender                varchar
+  date_of_joining       date
+  profile_image_url     varchar
+  signature_url         varchar
+  created_at            timestamptz
+  updated_at            timestamptz
+  is_deleted            boolean   [default: false]
+  deleted_at            timestamptz
+}
+
+Table patients {
+  id              uuid      [pk]
+  patient_id      varchar   [unique, not null]
+  full_name       varchar   [not null]
+  phone           varchar   [not null]
+  alternate_phone varchar
+  age             integer
+  date_of_birth   date
+  gender          varchar
+  blood_group     varchar
+  father_name     varchar
+  mother_name     varchar
+  address         varchar
+  is_deleted      boolean   [default: false]
+  deleted_at      timestamptz
+  created_at      timestamptz
+  updated_at      timestamptz
+}
+
+Table visits {
+  id                      uuid      [pk]
+  patient_id              uuid      [ref: > patients.id]
+  visit_number            varchar   [unique]
+  token_number            varchar
+  visit_type              varchar   [default: 'OPD']
+  visit_source            varchar   [default: 'walk_in']
+  complaint               text
+  symptoms                json
+  triage_level            integer
+  triage_notes            text
+  triage_by               uuid
+  triage_time             timestamptz
+  priority_score          float     [default: 0]
+  status                  varchar   [default: 'registered']
+  current_department_id   uuid      [ref: > departments.id]
+  initial_department_id   uuid      [ref: > departments.id]
+  registration_time       timestamptz
+  start_time              timestamptz
+  completion_time         timestamptz
+  discharge_time          timestamptz
+  total_wait_time         integer   [default: 0]
+  consultation_duration   integer   [default: 0]
+  appointment_id          uuid
+  scheduled_time          timestamptz
+  is_walk_in              boolean   [default: true]
+  visit_metadata          json
+  special_notes           text
+  created_at              timestamptz
+  updated_at              timestamptz
+  is_deleted              boolean   [default: false]
+  deleted_at              timestamptz
+}
+
+Table queues {
+  id                  uuid      [pk]
+  visit_id            uuid      [ref: > visits.id]
+  department_id       uuid      [ref: > departments.id]
+  token_number        varchar   [not null]
+  token_date          timestamptz
+  token_year          integer
+  token_month         integer
+  token_day           integer
+  priority_score      float     [default: 0]
+  queue_position      integer
+  status              varchar   [default: 'waiting', note: 'waiting|in_progress|completed|skipped']
+  payment_status      varchar   [default: 'none']
+  payment_amount      float     [default: 0]
+  entered_at          timestamptz
+  called_at           timestamptz
+  started_at          timestamptz
+  completed_at        timestamptz
+  called_by           uuid      [ref: > users.id]
+  handled_by          uuid      [ref: > users.id]
+  waiting_duration    integer   [default: 0]
+  service_duration    integer   [default: 0]
+  department_sequence integer   [default: 1]
+  moved_to_dept_id    uuid      [ref: > departments.id]
+  is_active           boolean   [default: true]
+  created_at          timestamptz
+  updated_at          timestamptz
+  is_deleted          boolean   [default: false]
+  deleted_at          timestamptz
+}
+
+Table vitals {
+  id            uuid      [pk]
+  visit_id      uuid      [ref: > visits.id]
+  temperature   varchar
+  blood_pressure varchar
+  sugar_level   varchar
+  pulse         varchar
+  spo2          varchar
+  pain_score    integer
+  severity      varchar
+  recorded_by   uuid
+  recorded_at   timestamptz
+  created_at    timestamptz
+  updated_at    timestamptz
+  is_deleted    boolean   [default: false]
+}
+
+Table diagnoses {
+  id             uuid      [pk]
+  visit_id       uuid      [ref: > visits.id]
+  patient_id     uuid      [ref: > patients.id]
+  diagnosis_type varchar   [default: 'provisional']
+  description    text      [not null]
+  icd_code       varchar
+  created_at     timestamptz
+  created_by     uuid
+  is_deleted     boolean   [default: false]
+}
+
+Table prescriptions {
+  id             uuid      [pk]
+  visit_id       uuid      [ref: > visits.id]
+  patient_id     uuid      [ref: > patients.id]
+  medicine_name  varchar   [not null]
+  dosage         varchar
+  frequency      varchar
+  duration       varchar
+  unit_price     float     [default: 0]
+  quantity       integer   [default: 1]
+  total_price    float     [default: 0]
+  is_billed      boolean   [default: false]
+  payment_method varchar
+  notes          text
+  department_id  uuid      [ref: > departments.id]
+  created_at     timestamptz
+  created_by     uuid
+  is_deleted     boolean   [default: false]
+}
+
+Table bills {
+  id             uuid      [pk]
+  visit_id       uuid      [ref: > visits.id]
+  invoice_number varchar   [unique]
+  total_amount   float     [default: 0]
+  status         varchar   [default: 'pending', note: 'pending|paid|cancelled']
+  payment_method varchar
+  generated_at   timestamptz
+  paid_at        timestamptz
+  generated_by   uuid
+}
+
+Table bill_items {
+  id              uuid      [pk]
+  bill_id         uuid      [ref: > bills.id]
+  department_id   uuid      [ref: > departments.id]
+  item_name       varchar   [not null]
+  category        varchar   [default: 'service', note: 'service|medication|laboratory']
+  quantity        float     [default: 1]
+  unit_price      float     [default: 0]
+  amount          float     [default: 0]
+  is_paid         boolean   [default: false]
+  payment_method  varchar
+  prescription_id uuid      [ref: > prescriptions.id]
+}
+
+Table department_visit_logs {
+  id                    uuid      [pk]
+  visit_id              uuid      [ref: > visits.id]
+  department_id         uuid      [ref: > departments.id]
+  queue_id              uuid      [ref: > queues.id]
+  sequence_number       integer   [not null]
+  token_number          varchar
+  status                varchar   [default: 'pending']
+  entered_at            timestamptz
+  called_at             timestamptz
+  started_at            timestamptz
+  completed_at          timestamptz
+  waiting_duration      integer   [default: 0]
+  service_duration      integer   [default: 0]
+  total_duration        integer   [default: 0]
+  called_by             uuid
+  handled_by            uuid
+  next_department_id    uuid
+  previous_department_id uuid
+  auto_routed           boolean   [default: false]
+  is_ready_for_discharge boolean  [default: false]
+  dept_data             json
+  notes                 text
+  created_at            timestamptz
+  updated_at            timestamptz
+}
+
+Table queue_histories {
+  id               uuid      [pk]
+  queue_id         uuid      [ref: > queues.id]
+  visit_id         uuid      [ref: > visits.id]
+  action           varchar   [not null]
+  old_status       varchar
+  new_status       varchar
+  old_priority     float
+  new_priority     float
+  old_position     integer
+  new_position     integer
+  performed_by     uuid
+  performed_by_role varchar
+  performed_at     timestamptz
+  reason           varchar
+  history_metadata json
+}
+
+Table staff_activity_logs {
+  id               uuid      [pk]
+  user_id          uuid      [ref: > users.id]
+  action           varchar   [not null]
+  entity_type      varchar
+  entity_id        uuid
+  activity_details json
+  ip_address       varchar
+  user_agent       varchar
+  performed_at     timestamptz
+}
+
+Table staff_schedules {
+  id                    uuid      [pk]
+  user_id               uuid      [ref: > users.id]
+  shift_date            timestamptz [not null]
+  shift_start           time        [not null]
+  shift_end             time        [not null]
+  break_start           time
+  break_end             time
+  is_present            boolean   [default: true]
+  is_on_leave           boolean   [default: false]
+  leave_reason          varchar
+  assigned_department_id uuid     [ref: > departments.id]
+  created_at            timestamptz
+  updated_at            timestamptz
+}
+
+Table token_counters {
+  id             uuid      [pk]
+  department_id  uuid      [ref: > departments.id]
+  counter_date   timestamptz [not null]
+  current_number integer   [default: 0]
+  token_prefix   varchar   [not null]
+  is_reset       boolean   [default: false]
+  reset_at       timestamptz
+  created_at     timestamptz
+  updated_at     timestamptz
+}

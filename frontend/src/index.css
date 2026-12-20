@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+body {
+  font-family: "Poppins", sans-serif;
+  background-color: #e3eff6; /* Soft clinical sky-blue from screenshot */
+  min-height: 100vh;
+  margin: 0;
+}
+
+@theme {
+  --color-primary: #08979d;
+  --color-secondary: #6ec6ca;
+}
+
+@utility bg-primary {
+  background-color: var(--color-primary);
+}
+
+@utility text-primary {
+  color: var(--color-primary);
+}
+
+@utility border-primary {
+  border-color: var(--color-primary);
+}
+
+@layer components {
+  .input-error {
+    @apply !border-red-500 focus:!ring-red-200 focus:!border-red-500;
+  }
+
+  .error-text {
+    @apply text-red-500 text-xs mt-1 block;
+  }
+
+  label {
+    @apply text-xs font-medium text-gray-600 mb-1 block;
+  }
+
+  .required::after {
+    content: "*";
+    @apply text-red-500 ml-1;
+  }
+
+  /* LOADER - START */
+
+  .ecg-wrapper {
+    width: 450px;
+    height: 140px;
+    position: relative;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ecg-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 8px rgba(77, 156, 190, 0.8));
+  }
+
+  .ecg-path {
+    fill: none;
+    stroke: var(--color-primary) !important;
+    stroke-width: 2.5 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: ecgAnim 3s linear infinite;
+    filter: drop-shadow(0 0 12px var(--color-primary));
+  }
+
+  .ecg-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ecg-line {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* LOADER - END */
+  /* DataTable Row Coloring Fix */
+  /* DataTable Row Coloring Fix - Targeting both TR and TD for theme overrides */
+  /* Added \! prefix to match Tailwind important modifier */
+  .p-datatable .p-datatable-tbody > tr.\!bg-red-100\/90,
+  .p-datatable .p-datatable-tbody > tr.\!bg-red-100\/90 > td {
+    background-color: #fee2e2 !important;
+  }
+  .p-datatable .p-datatable-tbody > tr.\!bg-orange-100\/90,
+  .p-datatable .p-datatable-tbody > tr.\!bg-orange-100\/90 > td {
+    background-color: #ffedd5 !important;
+  }
+  .p-datatable .p-datatable-tbody > tr.\!bg-blue-100\/90,
+  .p-datatable .p-datatable-tbody > tr.\!bg-blue-100\/90 > td {
+    background-color: #dbeafe !important;
+  }
+  .p-datatable .p-datatable-tbody > tr.\!bg-green-100\/90,
+  .p-datatable .p-datatable-tbody > tr.\!bg-green-100\/90 > td {
+    background-color: #dcfce7 !important;
+  }
+  .p-datatable .p-datatable-tbody > tr.\!bg-gray-100\/90,
+  .p-datatable .p-datatable-tbody > tr.\!bg-gray-100\/90 > td {
+    background-color: #f3f4f6 !important;
+  }
+}
+
+@keyframes ecgAnim {
+  0% {
+    stroke-dashoffset: 1000;
+  }
+
+  100% {
+    stroke-dashoffset: -1000;
+  }
+}

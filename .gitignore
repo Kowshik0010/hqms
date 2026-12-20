@@ -1,0 +1,25 @@
+# --- GLOBAL ---
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# --- BACKEND (.gitignore) ---
+backend/venv/
+backend/__pycache__/
+backend/*.py[cod]
+backend/.env
+backend/.pytest_cache/
+
+# --- FRONTEND (gitignore) ---
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.env
+frontend/.env.local
+frontend/.env.production.local
+
+# --- DOCKER ---
+.env.docker
+postgres_data/
